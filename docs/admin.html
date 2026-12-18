@@ -1,0 +1,379 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fuad_Paste Control</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:860px;padding:16px;font:14px system-ui,sans-serif;background:#f3f5f8;color:#18212f}
+h1{font-size:20px}h2{font-size:15px;margin:0 0 8px}section{background:#fff;border:1px solid #dde2ea;border-radius:10px;padding:14px;margin-bottom:12px}
+input,textarea,button{font:inherit;padding:7px 10px;border:1px solid #c5ccd8;border-radius:7px;background:#fff}
+textarea{width:100%;font-family:monospace}button{cursor:pointer}.main{background:#1d5fd1;color:#fff;border-color:#1d5fd1}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}label{display:block;margin-top:8px}
+.wrap{overflow:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #dde2ea;padding:4px 8px;text-align:left}.muted{color:#66707f;font-size:13px}
+#gate{max-width:420px;margin:40px auto}body.seller .admin{display:none!important}[hidden]{display:none!important}details{margin-top:10px}</style></head><body>
+<div id="gate"><section>
+<h1>Fuad_Paste · Control</h1>
+<div id="setupBox" hidden><h2>First time: create the admin account</h2>
+<div class="muted">Your secret and sales will be stored encrypted with this password. If you lose every password, they cannot be recovered, so keep the backup.</div>
+<label>Admin name <input id="sname" value="admin"></label>
+<label>Password (8+ characters) <input id="spw" type="password"></label>
+<label>Repeat password <input id="spw2" type="password"></label>
+<div class="row"><button class="main" id="sgo">Create admin</button></div></div>
+<div id="loginBox" hidden><h2>Sign in</h2>
+<label>Name <input id="lname" autocomplete="username"></label>
+<label>Password <input id="lpw" type="password" autocomplete="current-password"></label>
+<div class="row"><button class="main" id="lgo">Sign in</button></div></div>
+<div id="gmsg" class="muted" style="margin-top:8px"></div>
+<details><summary>Using a new PC? Load your saved vault</summary>
+<label>From GitHub: token <input id="gtok" type="password" size="26"></label>
+<div class="row"><input id="gown" size="12" value="itsfuad41"><input id="gdata" size="18" value="Fuad_Paste_Data"><button id="gload">Load</button></div>
+<label>Or a vault backup file <input type="file" id="grestore" accept=".json"></label></details>
+</section></div>
+
+<div id="panel" hidden>
+<h1>Fuad_Paste · Premium control</h1>
+<section><div class="row" style="margin:0"><strong id="who"></strong><button id="lock">Lock</button>
+<input id="mypw" type="password" placeholder="New password for me"><button id="chpw">Change my password</button><span id="pmsg" class="muted"></span></div></section>
+
+<section class="admin"><h2>Users</h2>
+<div class="wrap"><table id="users"></table></div>
+<div class="row"><input id="uname" placeholder="Name"><select id="urole"><option value="seller">Seller (sells keys)</option><option value="admin">Admin (everything)</option></select><input id="upw" type="password" placeholder="Password (8+)"><button class="main" id="uadd">Add user</button></div>
+<div class="muted">To reset a password, type the new one in the box above and press Reset on that row. Every signed-in user can technically reach the signing secret, so add only people you trust. A removed user who kept an old vault copy and knows their password could still open that copy; to cut someone off completely, create a new secret.</div></section>
+
+<section class="admin"><h2>1. Your signing secret (one time)</h2>
+<div id="secret" class="muted"></div>
+<div class="row"><button class="main" id="gen">Create secret</button><button id="backup">Download encrypted backup</button></div>
+<div class="muted">The backup is encrypted, but keep it private anyway.</div></section>
+
+<section class="admin"><h2>GitHub (saves your vault, builds releases)</h2>
+<div class="muted">Fine-grained token limited to your two repos: Contents read/write on both repos, Actions read/write on the private source repo. It is stored inside the encrypted vault.</div>
+<div class="row"><label>Token <input id="ghtoken" type="password" size="28"></label><label>GitHub user <input id="ghowner" size="14"></label><label>Private source repo <input id="ghapp" size="16"></label><label>Public repo (site and downloads) <input id="ghpubrepo" size="14"></label><label>Private data repo <input id="ghdata" size="16"></label></div>
+<div class="row"><button class="main" id="ghsave">Save to GitHub</button><button id="ghload">Load from GitHub</button><button class="main" id="ghpub">Publish app and build release</button><span id="ghmsg" class="muted"></span></div>
+<div class="muted">Saving also happens automatically after each change once connected.</div></section>
+
+<section class="admin"><h2>2. Packages, payment and site settings</h2>
+<div class="row"><label>Currency <input id="cur" size="5"></label></div>
+<div class="wrap"><table id="pkgs"></table></div>
+<div class="row"><button id="pkadd">Add package</button></div>
+<label>Payment methods (one per line, like bKash: 01XXXXXXXXX)<textarea id="pay" rows="3"></textarea></label>
+<label>Your other software and sites (one per line: name | link)<textarea id="other" rows="4"></textarea></label>
+<h2 style="margin-top:14px">Request inbox (Supabase)</h2>
+<div class="muted">Run supabase.sql once in the Supabase SQL editor, add your admin user under Authentication, then enter the project URL and the anon or publishable key. Never put the service_role key here.</div>
+<div class="row"><label>Project URL <input id="sburl" size="34" placeholder="https://xxxx.supabase.co"></label><label>Anon / publishable key <input id="sbanon" size="30"></label></div>
+<div class="row"><button class="main" id="setsave">Save settings to the live site</button><button id="setload">Load live settings</button><button id="cfg">Download fuad_config.py</button><span id="setmsg" class="muted"></span></div>
+<div class="muted">The public store reads packages, prices, payment methods and links from here. Saving needs your Supabase admin sign-in (Requests section below) and goes live immediately.</div></section>
+
+<section><h2>Requests from the site</h2>
+<div class="row"><label>Supabase admin email <input id="sbemail" size="26"></label><label>Password <input id="sbpw" type="password"></label><button class="main" id="sbin">Sign in</button><button id="rrefresh">Refresh</button><span id="rmsg" class="muted"></span></div>
+<div class="wrap"><table id="reqs"></table></div></section>
+
+<section><h2>3. Sell a key</h2>
+<label>Package <select id="pkg"></select></label>
+<label>Buyer name / contact <input id="buyer"></label>
+<label>Payment transaction ID <input id="trx"></label>
+<label>Device IDs, one per line<textarea id="devs" rows="3" placeholder="1A2B-3C4D-5E6F"></textarea></label>
+<div class="row"><label>Amount <input id="amt" type="number" min="0"></label><label>Expires on (empty = lifetime) <input type="date" id="exp"></label></div>
+<div class="row"><button class="main" id="make">Payment checked, create key</button><span id="reqlink" class="muted"></span></div>
+<label>Key to send to the buyer<textarea id="out" rows="5" readonly></textarea></label><button id="copy">Copy key</button></section>
+
+<section><h2>Sales</h2><div class="row"><strong id="total"></strong><button id="csv">Download CSV</button></div>
+<div class="wrap"><table id="sales"></table></div></section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const EMAIL='itsfuad.41@outlook.com', VKEY='fuadPasteVault', OLD='fuadPasteControl';
+const te=new TextEncoder(), td=new TextDecoder(), rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const tob=b=>{let s='';new Uint8Array(b).forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const fromb=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const ALG={name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'};
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+/* ---------- vault: everything stored is encrypted ---------- */
+async function seal(key,bytes){const iv=rnd(12),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return tob(o)}
+async function open(key,s){const b=fromb(s);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)))}
+async function derive(pw,salt){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function makeUser(name,role,pw){const salt=rnd(16);return{name:name.trim().toLowerCase(),role,salt:tob(salt),wrap:await seal(await derive(pw,salt),masterRaw)}}
+const DEF=()=>({jwk:null,sales:[],cur:'BDT',packages:[{id:'monthly',name:'Monthly',devices:1,days:30,price:300},{id:'yearly',name:'Yearly',devices:1,days:365,price:2500},{id:'lifetime',name:'Lifetime',devices:1,days:0,price:5000}],pay:'bKash: 01XXXXXXXXX\nNagad: 01XXXXXXXXX',other:'Mentor Workstation By Fuad | \nOnline Operators By Fuad | \nDexBrowse By Fuad | ',gh:{token:'',owner:'itsfuad41',app:'Fuad_Paste_Data',pub:'Fuad-Paste',data:'Fuad_Paste_Data'},sb:{url:'https://xupzriltfvznmaelixft.supabase.co',anon:'sb_publishable_rS81a0VMt3tIsqJU9UYKqA_niXFN-gS',email:'itsfuad.41@outlook.com'}});
+let vault=null,st=null,master=null,masterRaw=null,me=null,fails=0,idle;
+try{vault=JSON.parse(localStorage.getItem(VKEY))}catch(e){}
+async function persist(){
+  if(!st)return;
+  vault.blob=await seal(master,te.encode(JSON.stringify(st)));
+  try{localStorage.setItem(VKEY,JSON.stringify(vault))}catch(e){alert('This browser cannot save. Use Chrome or Edge and download a backup.')}
+  sched();
+}
+const save=()=>persist().catch(e=>alert(e.message));
+const pwOk=p=>p&&p.length>=8;
+
+function showGate(){
+  $('panel').hidden=true;$('gate').hidden=false;document.body.className='';
+  $('setupBox').hidden=!!vault;$('loginBox').hidden=!vault;
+  ['lpw','spw','spw2'].forEach(i=>$(i).value='');
+}
+function lock(){st=null;master=null;masterRaw=null;me=null;clearTimeout(idle);showGate()}
+function bump(){clearTimeout(idle);if(me)idle=setTimeout(lock,15*60*1000)}
+['click','keydown','mousemove'].forEach(e=>addEventListener(e,bump));
+
+async function unlockWith(user,raw){
+  masterRaw=raw;master=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+  st=Object.assign(DEF(),JSON.parse(td.decode(await open(master,vault.blob))));me=user;st.gh=Object.assign(DEF().gh,st.gh);if(st.gh.app==='Fuad-Paste')st.gh.app='Fuad_Paste_Data';st.sb=Object.assign(DEF().sb,Object.fromEntries(Object.entries(st.sb||{}).filter(([k,v])=>v)));if(!Array.isArray(st.packages)||!st.packages.length)st.packages=DEF().packages;
+  document.body.className=user.role;$('gate').hidden=true;$('panel').hidden=false;
+  $('who').textContent='Signed in: '+user.name+' ('+user.role+')';fill();draw();bump();
+}
+$('sgo').onclick=async()=>{
+  const n=$('sname').value.trim();
+  if(!n)return $('gmsg').textContent='Enter a name.';
+  if(!pwOk($('spw').value))return $('gmsg').textContent='Password needs 8 or more characters.';
+  if($('spw').value!==$('spw2').value)return $('gmsg').textContent='Passwords do not match.';
+  $('gmsg').textContent='Creating...';
+  masterRaw=rnd(32);master=await crypto.subtle.importKey('raw',masterRaw,'AES-GCM',false,['encrypt','decrypt']);
+  st=DEF();
+  try{const o=JSON.parse(localStorage.getItem(OLD));if(o&&typeof o==='object'){Object.assign(st,o);st.gh=Object.assign(DEF().gh,o.gh);if(!Array.isArray(st.packages))st.packages=DEF().packages}}catch(e){}
+  const u=await makeUser(n,'admin',$('spw').value);
+  vault={id:tob(rnd(9)),users:[u],blob:''};
+  await persist();try{localStorage.removeItem(OLD)}catch(e){}
+  $('gmsg').textContent='';await unlockWith(u,masterRaw);
+};
+$('lgo').onclick=async()=>{
+  const name=$('lname').value.trim().toLowerCase(),pw=$('lpw').value,u=vault.users.find(x=>x.name===name);
+  $('lgo').disabled=true;$('gmsg').textContent='Checking...';
+  try{
+    const raw=await open(await derive(pw,fromb(u?u.salt:tob(rnd(16)))),u?u.wrap:tob(rnd(48)));
+    fails=0;$('gmsg').textContent='';await unlockWith(u,raw);
+  }catch(e){
+    fails++;$('gmsg').textContent='Wrong name or password.';
+    await new Promise(r=>setTimeout(r,Math.min(10,fails*1.5)*1000));
+  }
+  $('lgo').disabled=false;
+};
+$('lpw').onkeydown=e=>{if(e.key==='Enter')$('lgo').click()};
+$('lock').onclick=lock;
+
+/* ---------- users ---------- */
+function drawUsers(){
+  $('users').innerHTML='<tr><th>Name</th><th>Role</th><th></th></tr>'+vault.users.map((u,i)=>'<tr><td>'+esc(u.name)+(u===me||u.name===me.name?' (you)':'')+'</td><td>'+u.role+'</td><td><button data-i="'+i+'" data-a="reset">Reset password</button> '+(u.name===me.name?'':'<button data-i="'+i+'" data-a="del">Remove</button>')+'</td></tr>').join('');
+}
+$('uadd').onclick=async()=>{
+  const n=$('uname').value.trim().toLowerCase();
+  if(!n||vault.users.some(u=>u.name===n))return alert('Enter a new name.');
+  if(!pwOk($('upw').value))return alert('Password needs 8 or more characters.');
+  vault.users.push(await makeUser(n,$('urole').value,$('upw').value));
+  $('uname').value=$('upw').value='';await save();drawUsers();
+};
+$('users').onclick=async e=>{
+  const {i,a}=e.target.dataset;if(!a)return;const u=vault.users[i];
+  if(a==='del'){if(!confirm('Remove '+u.name+'?'))return;vault.users.splice(i,1)}
+  else{if(!pwOk($('upw').value))return alert('Type the new password (8+ characters) in the box below first.');
+    vault.users[i]=await makeUser(u.name,u.role,$('upw').value);if(u.name===me.name)me=vault.users[i];$('upw').value=''}
+  await save();drawUsers();
+};
+$('chpw').onclick=async()=>{
+  if(!pwOk($('mypw').value))return $('pmsg').textContent='New password needs 8 or more characters.';
+  const i=vault.users.findIndex(u=>u.name===me.name);vault.users[i]=me=await makeUser(me.name,me.role,$('mypw').value);
+  $('mypw').value='';await save();$('pmsg').textContent='Password changed.';
+};
+
+/* ---------- backup / restore / new PC ---------- */
+$('backup').onclick=()=>download('fuad_paste_vault_backup.json',JSON.stringify(vault));
+function takeVault(v){
+  if(!v||!v.id||!Array.isArray(v.users)||!v.blob)throw new Error('Not a vault file.');
+  if(vault&&!confirm('Replace the vault in this browser with this one?'))return false;
+  vault=v;localStorage.setItem(VKEY,JSON.stringify(v));showGate();$('gmsg').textContent='Vault loaded. Sign in.';return true;
+}
+$('grestore').onchange=async e=>{try{takeVault(JSON.parse(await e.target.files[0].text()))}catch(x){$('gmsg').textContent=x.message||'Not a vault file.'}};
+$('gload').onclick=async()=>{
+  try{GHC={token:$('gtok').value.trim(),owner:$('gown').value.trim(),data:$('gdata').value.trim()};
+    const f=await getFile(GHC.data,'vault.json');if(!f)throw new Error('No vault.json in that repo yet.');takeVault(JSON.parse(f.text));
+  }catch(x){$('gmsg').textContent=x.message}finally{GHC=null}
+};
+
+/* ---------- shop ---------- */
+const pk=id=>st.packages.find(p=>p.id===id);
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const ids=()=>[...new Set($('devs').value.toUpperCase().split(/[\s,]+/).filter(Boolean))];
+const others=()=>st.other.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]).map(x=>[x[0],x[1]||'']);
+const payLines=()=>st.pay.split('\n').map(x=>x.trim()).filter(Boolean);
+const summary=()=>'Packages: '+st.packages.map(p=>p.name+' '+st.cur+' '+p.price).join(', ');
+const siteUrl=()=>'https://'+cfg().owner.toLowerCase()+'.github.io/'+cfg().pub+'/';
+function drawPkSelect(){
+  const keep=$('pkg').value,had=$('pkg').options.length>0;
+  $('pkg').innerHTML=st.packages.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+esc(st.cur)+' '+p.price+'</option>').join('')+'<option value="">Custom</option>';
+  $('pkg').value=had&&[...$('pkg').options].some(o=>o.value===keep)?keep:st.packages[0].id;
+}
+function pkgChange(){const p=pk($('pkg').value);if(p){$('amt').value=p.price;$('exp').value=Number(p.days)>0?addDays(Number(p.days)):''}}
+function drawPk(){
+  $('pkgs').innerHTML='<tr><th>Name</th><th>Devices</th><th>Days (0 = lifetime)</th><th>Price</th><th></th></tr>'+st.packages.map((p,i)=>'<tr><td><input data-i="'+i+'" data-f="name" value="'+esc(p.name)+'"></td><td><input data-i="'+i+'" data-f="devices" type="number" min="1" style="width:70px" value="'+p.devices+'"></td><td><input data-i="'+i+'" data-f="days" type="number" min="0" style="width:90px" value="'+p.days+'"></td><td><input data-i="'+i+'" data-f="price" type="number" min="0" style="width:90px" value="'+p.price+'"></td><td><button data-i="'+i+'" data-a="del">Remove</button></td></tr>').join('');
+}
+$('pkgs').oninput=e=>{const {i,f}=e.target.dataset;if(f===undefined)return;
+  st.packages[i][f]=f==='name'?e.target.value:Math.max(f==='devices'?1:0,Number(e.target.value)||0);save();drawPkSelect()};
+$('pkgs').onclick=e=>{const {i,a}=e.target.dataset;if(a!=='del')return;
+  if(st.packages.length<2)return alert('Keep at least one package.');st.packages.splice(i,1);save();drawPk();drawPkSelect()};
+$('pkadd').onclick=()=>{st.packages.push({id:'p'+tob(rnd(4)),name:'New package',devices:1,days:30,price:0});save();drawPk();drawPkSelect()};
+$('pkg').onchange=pkgChange;
+
+function draw(){
+  drawUsers();drawPk();drawPkSelect();
+  $('secret').textContent=st.jwk?'Secret is ready.':'No secret yet.';
+  $('gen').hidden=!!st.jwk;
+  $('total').textContent=st.sales.length+' sales · '+st.sales.reduce((a,s)=>a+s.amount,0)+' total';
+  $('sales').innerHTML='<tr><th>Date</th><th>Buyer</th><th>Package</th><th>Trx ID</th><th>Devices</th><th>Amount</th><th>Expires</th><th>By</th><th>Key</th></tr>'+st.sales.map((s,i)=>'<tr><td>'+s.date+'</td><td>'+esc(s.buyer)+'</td><td>'+esc(s.pkg||'')+'</td><td>'+esc(s.trx)+'</td><td>'+esc(s.devices.join(', '))+'</td><td>'+esc(s.cur)+' '+s.amount+'</td><td>'+(s.exp||'lifetime')+'</td><td>'+esc(s.by||'')+'</td><td><button data-i="'+i+'">Show</button></td></tr>').join('');
+  drawReq();
+}
+$('gen').onclick=async()=>{const k=await crypto.subtle.generateKey(ALG,true,['sign','verify']);st.jwk=await crypto.subtle.exportKey('jwk',k.privateKey);await save();draw()};
+function fill(){
+  $('cur').value=st.cur;$('pay').value=st.pay;$('other').value=st.other;
+  [['ghtoken','token'],['ghowner','owner'],['ghapp','app'],['ghpubrepo','pub'],['ghdata','data']].forEach(([i,k])=>$(i).value=st.gh[k]||'');
+  [['sburl','url'],['sbanon','anon'],['sbemail','email']].forEach(([i,k])=>$(i).value=st.sb[k]||'');
+  $('out').value='';$('reqlink').textContent='';$('rmsg').textContent='';sbTok=null;reqs=[];linked=null;
+  drawPkSelect();pkgChange();
+}
+['cur','pay','other'].forEach(id=>$(id).oninput=()=>{st[id]=$(id).value;save();if(id==='cur')drawPkSelect()});
+[['ghtoken','gh','token'],['ghowner','gh','owner'],['ghapp','gh','app'],['ghpubrepo','gh','pub'],['ghdata','gh','data'],['sburl','sb','url'],['sbanon','sb','anon'],['sbemail','sb','email']].forEach(([i,o,k])=>$(i).oninput=()=>{st[o][k]=$(i).value.trim();save()});
+
+const cfgText=()=>'PUBLIC_KEY = '+JSON.stringify(st.jwk.n)+'\nPRICE = '+JSON.stringify('Packages and prices are on the premium website.')+'\nPAYMENT = ""'+'\nOTHER = '+JSON.stringify(others())+'\nSITE = '+JSON.stringify(siteUrl())+'\n';
+$('cfg').onclick=()=>{if(!st.jwk)return alert('Create the secret first.');download('fuad_config.py',cfgText())};
+
+$('make').onclick=async()=>{
+  const d=ids(),bad=d.filter(x=>!/^[0-9A-F]{4}(-[0-9A-F]{4}){2}$/.test(x)),p=pk($('pkg').value);
+  if(!st.jwk)return alert('Ask an admin to create the secret first.');
+  if(!d.length||bad.length)return alert('Check the device ID: '+(bad.join(', ')||'none entered'));
+  if(p&&d.length>p.devices)return alert('This package allows '+p.devices+' device(s).');
+  if(p&&d.length<p.devices&&!confirm('This package is for '+p.devices+' devices but you entered '+d.length+' device ID(s). Create the key anyway?'))return;
+  if(st.sales.some(s=>s.trx&&s.trx===$('trx').value.trim())&&!confirm('This transaction ID was already used. Create anyway?'))return;
+  const exp=$('exp').value,amount=Number($('amt').value)||0;
+  const body=tob(te.encode(JSON.stringify({d,e:exp})));
+  const priv=await crypto.subtle.importKey('jwk',st.jwk,ALG,false,['sign']);
+  const key=body+'.'+tob(await crypto.subtle.sign(ALG.name,priv,te.encode(body)));
+  st.sales.push({date:new Date().toISOString().slice(0,10),buyer:$('buyer').value,trx:$('trx').value.trim(),devices:d,amount,cur:st.cur,exp,pkg:p?p.name:'Custom',key,by:me.name,req:linked?linked.id:''});
+  await save();$('out').value=key;
+  if(linked){
+    const id=linked.id;linked=null;
+    try{await patchReq(id,{status:'approved',key,handled_at:new Date().toISOString()});$('reqlink').textContent='Request approved. The buyer can now see the key on the site.';loadReqs().catch(()=>{})}
+    catch(e){$('reqlink').textContent='Key created, but the request was not updated: '+e.message}
+  }
+  draw();
+};
+$('copy').onclick=()=>{$('out').select();document.execCommand('copy')};
+$('sales').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){$('out').value=st.sales[i].key;$('out').scrollIntoView()}};
+$('csv').onclick=()=>download('fuad_paste_sales.csv',[['date','buyer','package','trx','devices','currency','amount','expires','by']].concat(st.sales.map(s=>[s.date,s.buyer,s.pkg||'',s.trx,s.devices.join(' '),s.cur,s.amount,s.exp,s.by||''])).map(r=>r.map(v=>'"'+String(v).replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"').join(',')).join('\n'));
+
+/* ---------- live settings for the public store ---------- */
+$('setsave').onclick=async()=>{
+  const m=t=>$('setmsg').textContent=t;
+  try{
+    if(!sbTok)return m('Sign in to Supabase first (Requests section below).');
+    if(st.packages.some(p=>!String(p.name).trim()))return m('Every package needs a name.');
+    if(!st.packages.length)return m('Add at least one package first.');
+    const data={currency:st.cur,packages:st.packages,methods:payLines(),other:others().map(([n,u])=>({n,u}))};
+    const r=await sbFetch('/rest/v1/paste_settings?id=eq.1',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({data,updated_at:new Date().toISOString()})});
+    if(!(await r.json()).length)throw new Error('Supabase did not change the settings (wrong admin email?)');
+    m('Saved. The store shows these settings now ('+new Date().toLocaleTimeString()+').');
+  }catch(e){m(e.message)}
+};
+$('setload').onclick=async()=>{
+  const m=t=>$('setmsg').textContent=t;
+  try{
+    const r=await sbFetch('/rest/v1/paste_settings?id=eq.1&select=data'),d=(await r.json())[0].data;
+    if(!d.packages||!d.packages.length)return m('Nothing saved on the live site yet.');
+    if(!confirm('Replace the packages, payment methods and links here with the live ones?'))return;
+    st.cur=d.currency||st.cur;st.packages=d.packages;st.pay=(d.methods||[]).join('\n');st.other=(d.other||[]).map(o=>o.n+' | '+o.u).join('\n');
+    await save();fill();draw();m('Loaded from the live site.');
+  }catch(e){m(e.message)}
+};
+
+/* ---------- requests from the site (Supabase) ---------- */
+let sbTok=null,reqs=[],linked=null;
+const sbH=tok=>{const h={apikey:st.sb.anon,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;else if(st.sb.anon.startsWith('eyJ'))h.Authorization='Bearer '+st.sb.anon;return h};
+async function sbFetch(path,opt={}){
+  if(!st.sb.url||!st.sb.anon)throw new Error('An admin must enter the Supabase URL and key in settings first.');
+  const r=await fetch(st.sb.url.replace(/\/+$/,'')+path,{...opt,headers:{...sbH(sbTok),...(opt.headers||{})}});
+  if(r.status===401||r.status===403){sbTok=null;throw new Error('Not allowed or session expired. Sign in again.')}
+  if(!r.ok)throw new Error('Supabase error '+r.status);
+  return r;
+}
+async function patchReq(id,body){
+  const r=await sbFetch('/rest/v1/paste_requests?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(body)});
+  if(!(await r.json()).length)throw new Error('Supabase did not change the request (wrong admin email?)');
+}
+async function loadReqs(){
+  if(!sbTok){$('rmsg').textContent='Sign in first.';return}
+  reqs=await (await sbFetch('/rest/v1/paste_requests?select=*&order=created_at.desc&limit=200')).json();
+  drawReq();$('rmsg').textContent=reqs.filter(x=>x.status==='pending').length+' pending';
+}
+function drawReq(){
+  $('reqs').innerHTML=reqs.length?'<tr><th>Date</th><th>Name</th><th>Contact</th><th>Package</th><th>Devices</th><th>Payment</th><th>Status</th><th></th></tr>'+reqs.map((r,i)=>'<tr><td>'+esc(r.created_at.slice(0,10))+'</td><td>'+esc(r.name)+(r.note?'<br><span class="muted">'+esc(r.note)+'</span>':'')+'</td><td>'+esc(r.contact)+'</td><td>'+esc(r.package_name)+'</td><td>'+esc(r.devices.join(', '))+'</td><td>'+esc(r.payment_method)+' · '+esc(r.trx_id)+' · '+esc(r.currency)+' '+esc(r.amount)+'</td><td>'+esc(r.status)+'</td><td>'+(r.status==='pending'?'<button data-i="'+i+'" data-a="use">Use for key</button> <button data-i="'+i+'" data-a="rej">Reject</button>':r.status==='approved'?'<button data-i="'+i+'" data-a="show">Show key</button>':'')+'</td></tr>').join(''):'';
+}
+$('sbin').onclick=async()=>{
+  try{
+    if(!st.sb.url||!st.sb.anon)throw new Error('An admin must enter the Supabase URL and key in settings first.');
+    const r=await fetch(st.sb.url.replace(/\/+$/,'')+'/auth/v1/token?grant_type=password',{method:'POST',headers:sbH(),body:JSON.stringify({email:$('sbemail').value.trim(),password:$('sbpw').value})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||'Sign-in failed');
+    sbTok=j.access_token;$('sbpw').value='';await loadReqs();
+  }catch(e){$('rmsg').textContent=e.message}
+};
+$('rrefresh').onclick=()=>loadReqs().catch(e=>$('rmsg').textContent=e.message);
+$('reqs').onclick=async e=>{
+  const {i,a}=e.target.dataset;if(!a)return;const r=reqs[i];
+  try{
+    if(a==='use'){
+      const known=!!pk(r.package_id);
+      $('pkg').value=known?r.package_id:'';pkgChange();if(!known)$('amt').value=r.amount;
+      $('devs').value=r.devices.join('\n');$('buyer').value=r.name+' · '+r.contact;$('trx').value=r.trx_id;
+      linked=r;$('reqlink').textContent='Linked to request from '+r.name+'. Check the payment, then create the key.';
+      $('make').scrollIntoView({block:'center'});
+    }else if(a==='rej'){
+      if(!confirm('Reject the request from '+r.name+'?'))return;
+      await patchReq(r.id,{status:'rejected',handled_at:new Date().toISOString()});await loadReqs();
+    }else if(a==='show'){$('out').value=r.key||'';$('out').scrollIntoView()}
+  }catch(x){$('rmsg').textContent=x.message}
+};
+
+/* ---------- GitHub ---------- */
+let GHC=null;const cfg=()=>GHC||(st&&st.gh)||{};
+const b64s=t=>btoa(unescape(encodeURIComponent(t)));
+const unb64s=t=>decodeURIComponent(escape(atob(t.replace(/\n/g,''))));
+const msg=t=>$('ghmsg').textContent=t;
+async function gh(path,opt){
+  if(!cfg().token)throw new Error('Enter the GitHub token first.');
+  return fetch('https://api.github.com'+path,{...opt,headers:{Authorization:'Bearer '+cfg().token,Accept:'application/vnd.github+json','Content-Type':'application/json'}});
+}
+async function getFile(repo,file){
+  const r=await gh('/repos/'+cfg().owner+'/'+repo+'/contents/'+file);
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error('GitHub '+r.status+' (check token and repo names)');
+  const j=await r.json();return{sha:j.sha,text:unb64s(j.content)};
+}
+async function putFile(repo,file,text,note){
+  const cur=await getFile(repo,file),body={message:note,content:b64s(text)};if(cur)body.sha=cur.sha;
+  const r=await gh('/repos/'+cfg().owner+'/'+repo+'/contents/'+file,{method:'PUT',body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('GitHub '+r.status+' while saving '+file);
+}
+async function push(){
+  if(!vault||!vault.blob)return;
+  const cur=await getFile(cfg().data,'vault.json');
+  if(cur){let o;try{o=JSON.parse(cur.text)}catch(e){}if(o&&o.id!==vault.id)throw new Error('GitHub holds a different vault. Use "Load from GitHub" or the new-PC option on the sign-in page.')}
+  await putFile(cfg().data,'vault.json',JSON.stringify(vault),'Update vault');
+  msg('Saved to GitHub '+new Date().toLocaleTimeString());
+}
+let timer;
+function sched(){if(!st||!st.gh.token||!vault.blob)return;clearTimeout(timer);timer=setTimeout(()=>push().catch(e=>msg(e.message)),1500)}
+$('ghsave').onclick=()=>push().catch(e=>msg(e.message));
+$('ghload').onclick=async()=>{
+  try{const f=await getFile(cfg().data,'vault.json');if(!f)return msg('No saved vault in the repo yet.');
+    if(!confirm('Replace this browser\'s vault with the GitHub copy? You will sign in again.'))return;
+    const v=JSON.parse(f.text);if(!v.id||!v.blob)throw new Error('Not a vault file.');
+    vault=v;localStorage.setItem(VKEY,JSON.stringify(v));lock();$('gmsg').textContent='Vault loaded. Sign in.';
+  }catch(e){msg(e.message)}};
+$('ghpub').onclick=async()=>{
+  try{
+    if(!st.jwk)return msg('Create the secret first.');
+    const v=prompt('Version for this release, for example v1.0.1');if(!v)return;
+    if(!/^v\d+\.\d+\.\d+$/.test(v))return msg('Use the form v1.0.1');
+    msg('Uploading settings...');
+    await putFile(cfg().app,'fuad_config.py',cfgText(),'Update premium config');
+    const r=await gh('/repos/'+cfg().owner+'/'+cfg().app+'/actions/workflows/release.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main',inputs:{version:v}})});
+    if(!r.ok)throw new Error('Could not start the build ('+r.status+'). Check the token has Actions read/write.');
+    msg('Build started. The release appears in about 3 minutes: github.com/'+cfg().owner+'/'+cfg().pub+'/releases');
+  }catch(e){msg(e.message)}};
+
+showGate();
+</script></body></html>
