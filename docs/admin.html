@@ -98,7 +98,7 @@ body.seller .admin{display:none!important}
 <div class="panel" role="tabpanel" id="p-req" aria-labelledby="t-req">
 <section><h2>Requests from the site</h2>
 <div id="sbSign"><div class="row"><label>Supabase admin email<input id="sbemail"></label><label>Password<input id="sbpw" type="password" autocomplete="current-password"></label><button class="main" id="sbin">Sign in</button></div></div>
-<div class="row" style="margin-top:6px"><button id="rrefresh">Refresh</button><span id="rmsg" class="muted" role="status"></span></div>
+<div class="row" style="margin-top:6px"><button id="rrefresh">Refresh</button><button id="sbout">Sign out of Supabase</button><span id="rmsg" class="muted" role="status"></span></div>
 <div class="tw"><table id="reqs"></table></div></section></div>
 
 <div class="panel" role="tabpanel" id="p-sell" aria-labelledby="t-sell" hidden>
@@ -204,7 +204,7 @@ function showGate(){
   $('firstRow').hidden=!!vault||wantSetup;$('cloudBox').open=!vault&&!wantSetup;
   ['lpw','spw','spw2','cpw'].forEach(i=>$(i).value='');
 }
-function lock(){st=null;master=null;masterRaw=null;me=null;sbTok=null;sbRef=null;clearTimeout(idle);clearTimeout(timer);showGate()}
+function lock(){st=null;master=null;masterRaw=null;me=null;clearTimeout(idle);clearTimeout(timer);showGate()}
 function bump(){clearTimeout(idle);if(me)idle=setTimeout(lock,15*60*1000)}
 ['click','keydown','mousemove'].forEach(e=>addEventListener(e,bump));
 $('firstBtn').onclick=()=>{wantSetup=true;showGate()};
@@ -344,7 +344,7 @@ function fill(){
   $('cur').value=st.cur;$('pay').value=st.pay;$('other').value=st.other;
   [['ghtoken','token'],['ghowner','owner'],['ghapp','app'],['ghpubrepo','pub'],['ghdata','data']].forEach(([i,k])=>$(i).value=st.gh[k]||'');
   [['sburl','url'],['sbanon','anon'],['sbemail','email']].forEach(([i,k])=>$(i).value=st.sb[k]||'');
-  $('out').value='';$('reqlink').textContent='';$('rmsg').textContent='';sbTok=gateTok;sbRef=gateRef;gateTok=gateRef=null;reqs=[];linked=null;
+  $('out').value='';$('reqlink').textContent='';$('rmsg').textContent='';if(gateTok)setSb(gateTok,gateRef);gateTok=gateRef=null;reqs=[];linked=null;
   drawPkSelect();pkgChange();drawSb();
 }
 ['cur','pay','other'].forEach(id=>$(id).oninput=()=>{st[id]=$(id).value;save();if(id==='cur')drawPkSelect()});
@@ -404,19 +404,22 @@ $('setload').onclick=async()=>{
 /* ---------- requests from the site (Supabase) ---------- */
 let sbTok=null,sbRef=null,reqs=[],linked=null;
 const sbH=tok=>{const h={apikey:st.sb.anon,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;else if(st.sb.anon.startsWith('eyJ'))h.Authorization='Bearer '+st.sb.anon;return h};
-function drawSb(){$('sbSign').hidden=!!sbTok;$('rrefresh').hidden=!sbTok}
+/* The Supabase sign-in lives for this browser session (tab). Locking the vault does not sign you out of Supabase. */
+function setSb(t,r){sbTok=t;sbRef=r;try{if(t)sessionStorage.setItem('fpSb',JSON.stringify({t,r}));else sessionStorage.removeItem('fpSb')}catch(e){}}
+function drawSb(){$('sbSign').hidden=!!sbTok;$('rrefresh').hidden=!sbTok;$('sbout').hidden=!sbTok}
+$('sbout').onclick=()=>{setSb(null,null);reqs=[];drawSb();drawReq();$('rbadge').hidden=true;$('rmsg').textContent='Signed out of Supabase.';$('cloudst').textContent=''};
 async function sbRefresh(){
   if(!sbRef)return false;
   try{
     const r=await fetch(st.sb.url.replace(/\/+$/,'')+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:sbH(),body:JSON.stringify({refresh_token:sbRef})});
-    const j=await r.json();if(!r.ok)return false;sbTok=j.access_token;sbRef=j.refresh_token;return true;
+    const j=await r.json();if(!r.ok)return false;setSb(j.access_token,j.refresh_token);return true;
   }catch(e){return false}
 }
 async function sbFetch(path,opt={},again){
   if(!st.sb.url||!st.sb.anon)throw new Error('An admin must enter the Supabase URL and key in Security first.');
   const r=await fetch(st.sb.url.replace(/\/+$/,'')+path,{...opt,headers:{...sbH(sbTok),...(opt.headers||{})}});
   if(r.status===401&&!again&&await sbRefresh())return sbFetch(path,opt,true);
-  if(r.status===401||r.status===403){sbTok=null;sbRef=null;drawSb();throw new Error('Not allowed or session expired. Sign in again.')}
+  if(r.status===401||r.status===403){setSb(null,null);drawSb();throw new Error('Not allowed or session expired. Sign in again.')}
   if(!r.ok)throw new Error('Supabase error '+r.status);
   return r;
 }
@@ -438,7 +441,7 @@ $('sbin').onclick=async()=>{
   try{
     if(!st.sb.url||!st.sb.anon)throw new Error('An admin must enter the Supabase URL and key in Security first.');
     const j=await sbLogin(st.sb.url,st.sb.anon,$('sbemail').value.trim(),$('sbpw').value);
-    sbTok=j.access_token;sbRef=j.refresh_token;$('sbpw').value='';drawSb();await loadReqs();
+    setSb(j.access_token,j.refresh_token);$('sbpw').value='';drawSb();await loadReqs();
     if(me&&me.role==='admin')cloudPut().catch(e=>cloudNote(e.message,true));
   }catch(e){$('rmsg').textContent=e.message}
 };
@@ -525,5 +528,6 @@ $('ghpub').onclick=async()=>{
     msg('Build started. The release appears in about 3 minutes: github.com/'+cfg().owner+'/'+cfg().pub+'/releases');
   }catch(e){msg(e.message)}};
 
+try{const s=JSON.parse(sessionStorage.getItem('fpSb'));if(s&&s.t){sbTok=s.t;sbRef=s.r}}catch(e){}
 showGate();
 </script></body></html>
