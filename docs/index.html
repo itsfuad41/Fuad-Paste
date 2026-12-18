@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fuad_Paste Premium</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--line:#dde2ea;--text:#18212f;--muted:#66707f;--accent:#1d5fd1;--accent2:#12a35c;--ok:#1d8a4b;--bad:#c0392b;--soft:#eaf1fd}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1420;--card:#172030;--line:#2a3548;--text:#e8edf5;--muted:#9aa6b8;--accent:#5b8def;--accent2:#3fbf75;--ok:#3fbf75;--bad:#ef6b5b;--soft:#1c2a45}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent)}
+.top{background:linear-gradient(135deg,#1d5fd1,#12a35c);color:#fff;padding:26px 16px 62px}
+.wrap{max-width:860px;margin:auto}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.brand h1{margin:0;font-size:24px;line-height:1.15}
+.brand p{margin:2px 0 0;opacity:.9;font-size:14px}
+.tabs{max-width:860px;margin:-34px auto 0;padding:0 16px;position:sticky;top:8px;z-index:5}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;box-shadow:0 6px 20px rgba(10,30,70,.12)}
+.tab{font:inherit;font-weight:600;font-size:15px;color:var(--muted);background:none;border:0;border-radius:10px;padding:10px 6px;cursor:pointer;position:relative}
+.tab[aria-selected=true]{background:var(--accent);color:#fff}
+.tab .dot{position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--accent2)}
+.tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:1px}
+main{max-width:860px;margin:auto;padding:16px 16px 40px}
+.panel[hidden]{display:none}
+.panel{animation:in .18s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.panel{animation:none}}
+section,.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+h2{font-size:19px;margin:0 0 10px}
+.muted{color:var(--muted);font-size:14px}
+.hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.hero h2{font-size:22px;margin:0 0 4px}
+.btn,button.main{display:inline-block;text-decoration:none;text-align:center;background:var(--accent);border:1px solid var(--accent);color:#fff;font:inherit;font-weight:600;border-radius:10px;padding:11px 18px;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--accent)}
+button.main{width:100%;margin-top:14px}
+button:disabled{opacity:.6;cursor:default}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:14px}
+.feat div{background:var(--soft);border-radius:12px;padding:14px}
+.feat b{display:block;margin-bottom:2px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}
+.steps li:before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.card{text-align:left;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;font:inherit}
+.card.on{border-color:var(--accent);background:var(--soft)}
+.card b{display:block;font-size:17px}.card .price{font-size:24px;font-weight:700;margin:6px 0}
+.sub{display:flex;gap:8px;margin:0 0 14px}
+.sub button{flex:1;font:inherit;font-weight:600;font-size:14px;padding:8px 4px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.sub button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+label,.lbl{display:block;margin-top:12px;font-weight:600}#devbox input{margin-top:6px}
+input,select,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+.methods div{padding:8px 12px;background:var(--soft);border-radius:8px;margin-bottom:6px}
+.hp{position:absolute;left:-9999px}
+.msg{margin-top:10px;min-height:1.4em}
+.key{font-family:monospace;word-break:break-all}
+#others{margin:0;padding-left:20px}
+footer{text-align:center;margin-top:24px}
+@media(max-width:480px){.tab{font-size:13px}.top{padding-bottom:58px}}
+</style></head><body>
+<header class="top"><div class="wrap brand">
+<div class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM10 12l4 2.5-4 2.5z"/></svg></div>
+<div><h1>Fuad_Paste Premium</h1><p>Paste Excel data into any software. 3 pastes are free, premium is unlimited.</p></div></div></header>
+
+<nav class="tabs"><div class="tabbar" role="tablist" aria-label="Sections">
+<button class="tab" role="tab" id="t-home" data-tab="home" aria-controls="p-home">Home</button>
+<button class="tab" role="tab" id="t-buy" data-tab="buy" aria-controls="p-buy">Buy</button>
+<button class="tab" role="tab" id="t-key" data-tab="key" aria-controls="p-key">My key<span class="dot" id="keydot" hidden></span></button>
+<button class="tab" role="tab" id="t-more" data-tab="more" aria-controls="p-more">More</button>
+</div></nav>
+
+<main>
+<div class="panel" role="tabpanel" id="p-home" aria-labelledby="t-home">
+<section><div class="hero"><div><h2>Get the app</h2><div class="muted">Windows. Free to try, no sign-up.</div></div>
+<a class="btn" id="dl" href="#">Download the app</a></div>
+<div class="feat"><div><b>Any software</b><span class="muted">Excel, Google Sheets or any app that takes typing.</span></div>
+<div><b>You choose</b><span class="muted">Pick the fields and the order. The header row is never pasted.</span></div>
+<div><b>F8 play, F9 stop</b><span class="muted">The app stays on top while you work.</span></div></div></section>
+<section><h2>How it works</h2><ol class="steps">
+<li><span>Open the app, press <b>Premium</b> and copy your device ID.</span></li>
+<li><span>Go to the <b>Buy</b> tab, choose a package and pay with one of the methods.</span></li>
+<li><span>Send your request with the transaction ID.</span></li>
+<li><span>After we check the payment, your key appears under <b>My key</b>. Paste it into the app.</span></li></ol>
+<button class="main" type="button" data-go="buy">Buy premium</button></section>
+</div>
+
+<div class="panel" role="tabpanel" id="p-buy" aria-labelledby="t-buy" hidden>
+<section>
+<div class="sub" role="group" aria-label="Steps"><button type="button" data-step="1" aria-pressed="true">1 Package</button><button type="button" data-step="2" aria-pressed="false">2 Pay</button><button type="button" data-step="3" aria-pressed="false">3 Request</button></div>
+<div class="step" id="s1"><h2>Choose a package</h2><div class="grid" id="pk"></div><div class="muted" id="pkmsg"></div>
+<button class="main" type="button" data-next="2">Next: pay</button></div>
+<div class="step" id="s2" hidden><h2>Pay</h2><div class="methods" id="methods"></div><div class="muted">Send the exact package price, then fill in the request.</div>
+<button class="main" type="button" data-next="3">Next: send request</button></div>
+<div class="step" id="s3" hidden><h2>Send your request</h2>
+<form id="form" autocomplete="on">
+<label>Your name<input id="name" required maxlength="80"></label>
+<label>Phone or email<input id="contact" required maxlength="120"></label>
+<div class="lbl">Device ID <span class="muted" id="devhint"></span></div><div id="devbox"></div><div class="muted">Open Fuad_Paste on the PC, press <b>Premium</b> and copy its device ID. A key only works on the PCs whose IDs you enter here.</div>
+<label>Payment method<select id="method"></select></label>
+<label>Transaction ID<input id="trx" required maxlength="80"></label>
+<label>Note (optional)<input id="note" maxlength="300"></label>
+<input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="main" id="send">Send request</button>
+<div class="msg" id="fmsg" role="status"></div>
+</form></div>
+</section></div>
+
+<div class="panel" role="tabpanel" id="p-key" aria-labelledby="t-key" hidden>
+<section><h2>Check your request</h2>
+<label>Request code<input id="code" placeholder="Shown after you send a request"></label>
+<button class="main" id="check" type="button">Check</button>
+<div class="msg" id="smsg" role="status"></div>
+<div id="keybox" hidden><label>Your premium key<textarea id="key" class="key" rows="5" readonly></textarea></label><button class="main" id="copy" type="button">Copy key</button>
+<div class="muted" style="margin-top:8px">In the app press <b>Premium</b>, paste the key and activate it.</div></div>
+</section></div>
+
+<div class="panel" role="tabpanel" id="p-more" aria-labelledby="t-more" hidden>
+<section id="more" hidden><h2>More by Fuad</h2><ul id="others"></ul></section>
+<section><h2>Contact</h2><div class="muted">Questions or problems with a payment? Email the developer: <a id="mail"></a></div></section>
+</div>
+
+<footer class="muted">Fuad_Paste By Fuad · <a href="admin.html" style="color:inherit">Admin</a></footer>
+</main>
+<script>
+const B={sb:{url:'https://xupzriltfvznmaelixft.supabase.co',anon:'sb_publishable_rS81a0VMt3tIsqJU9UYKqA_niXFN-gS'},repo:'https://github.com/itsfuad41/Fuad-Paste',email:'itsfuad.41@outlook.com'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ID=/^[0-9A-F]{4}(-[0-9A-F]{4}){2}$/;
+const hdr=extra=>Object.assign({apikey:B.sb.anon,'Content-Type':'application/json'},B.sb.anon.startsWith('eyJ')?{Authorization:'Bearer '+B.sb.anon}:{},extra||{});
+const keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
+let C={currency:'',packages:[],methods:[],other:[]},chosen=null;
+const money=n=>C.currency+' '+n;
+$('dl').href=B.repo+'/releases/latest';
+$('mail').href='mailto:'+B.email;$('mail').textContent=B.email;
+
+/* tabs */
+const TABS=['home','buy','key','more'];
+function tab(name,push){
+  if(!TABS.includes(name))name='home';
+  TABS.forEach(t=>{$('p-'+t).hidden=t!==name;$('t-'+t).setAttribute('aria-selected',t===name);$('t-'+t).tabIndex=t===name?0:-1});
+  if(name==='key')$('keydot').hidden=true;
+  if(push!==false){try{history.replaceState(null,'','#'+name)}catch(e){}}
+  window.scrollTo({top:0})
+}
+document.querySelector('.tabbar').onclick=e=>{const b=e.target.closest('.tab');if(b)tab(b.dataset.tab)};
+document.querySelector('.tabbar').onkeydown=e=>{
+  const i=TABS.findIndex(t=>$('t-'+t).getAttribute('aria-selected')==='true');
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=TABS[(i+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length];tab(n);$('t-'+n).focus()}
+};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));
+/* buy steps */
+function step(n){
+  [1,2,3].forEach(i=>{$('s'+i).hidden=i!==n;document.querySelector('.sub [data-step="'+i+'"]').setAttribute('aria-pressed',i===n)})
+}
+document.querySelector('.sub').onclick=e=>{const b=e.target.closest('[data-step]');if(b)step(+b.dataset.step)};
+document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.next==='2'&&!chosen){$('pkmsg').textContent='Choose a package first.';return}
+  step(+b.dataset.next)});
+
+function render(){
+  chosen=null;
+  $('pk').innerHTML=C.packages.map(p=>'<button type="button" class="card" data-id="'+esc(p.id)+'"><b>'+esc(p.name)+'</b><div class="price">'+esc(money(p.price))+'</div><div class="muted">'+p.devices+' device'+(p.devices>1?'s':'')+' · '+(p.days>0?p.days+' days':'lifetime')+'</div></button>').join('');
+  $('pkmsg').textContent=C.packages.length?'':'Packages are not available yet. Please email '+B.email+'.';
+  $('send').disabled=!C.packages.length;
+  devInputs(1);$('devhint').textContent='';
+  $('methods').innerHTML=C.methods.length?C.methods.map(m=>'<div>'+esc(m)+'</div>').join(''):'<div class="muted">Ask by email for payment details.</div>';
+  $('method').innerHTML=(C.methods.length?C.methods.map(m=>m.split(':')[0].trim()):['Other']).map(m=>'<option>'+esc(m)+'</option>').join('');
+  $('more').hidden=!C.other.length;
+  $('others').innerHTML=C.other.map(o=>'<li>'+(/^https?:\/\//.test(o.u)?'<a href="'+esc(o.u)+'">'+esc(o.n)+'</a>':esc(o.n))+'</li>').join('');
+  if(C.packages.length===1)$('pk').querySelector('.card').click();
+}
+$('pk').onclick=e=>{const b=e.target.closest('.card');if(!b)return;chosen=C.packages.find(p=>p.id===b.dataset.id);$('pkmsg').textContent='';
+  document.querySelectorAll('.card').forEach(x=>x.classList.toggle('on',x===b));
+  devInputs(chosen.devices);$('devhint').textContent=chosen.devices>1?'(this package needs '+chosen.devices+' different device IDs)':''};
+function devInputs(n){
+  const old=[...document.querySelectorAll('.dev')].map(x=>x.value);
+  $('devbox').innerHTML=Array.from({length:n},(_,i)=>'<input class="dev" required maxlength="14" autocomplete="off" aria-label="Device ID '+(i+1)+'" placeholder="'+(n>1?'Device ID '+(i+1)+' - ':'')+'1A2B-3C4D-5E6F">').join('');
+  document.querySelectorAll('.dev').forEach((x,i)=>{if(old[i])x.value=old[i]});
+  const f=document.querySelector('.dev');if(f&&!f.value&&pre)f.value=pre;
+}
+async function load(){
+  try{
+    const r=await fetch(B.sb.url+'/rest/v1/paste_settings?id=eq.1&select=data',{headers:hdr()});
+    if(!r.ok)throw 0;const d=(await r.json())[0].data;
+    C={currency:String(d.currency||''),packages:Array.isArray(d.packages)?d.packages:[],methods:Array.isArray(d.methods)?d.methods:[],other:Array.isArray(d.other)?d.other:[]};
+  }catch(e){C={currency:'',packages:[],methods:[],other:[]};$('pkmsg').textContent='Could not load packages. Please try again or email '+B.email+'.'}
+  const m=$('pkmsg').textContent;render();if(m)$('pkmsg').textContent=m;
+}
+const q=new URLSearchParams(location.search).get('device');
+const pre=q&&ID.test(q.toUpperCase())?q.toUpperCase():'';
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;return(c==='x'?r:(r&3|8)).toString(16)});
+
+$('form').onsubmit=async e=>{
+  e.preventDefault();if($('hp').value)return;
+  const msg=t=>$('fmsg').textContent=t;
+  if(!chosen){msg('Choose a package first.');step(1);return}
+  const devices=[...document.querySelectorAll('.dev')].map(x=>x.value.trim().toUpperCase());
+  if(devices.some(x=>!ID.test(x)))return msg('Check the device ID'+(devices.length>1?'s':'')+'. Each one looks like 1A2B-3C4D-5E6F.');
+  if(new Set(devices).size!==devices.length)return msg('Each device needs its own, different ID.');
+  const row={id:uuid(),name:$('name').value.trim(),contact:$('contact').value.trim(),package_id:chosen.id,package_name:chosen.name,amount:chosen.price,currency:C.currency,devices,payment_method:$('method').value,trx_id:$('trx').value.trim(),note:$('note').value.trim()||null};
+  $('send').disabled=true;msg('Sending...');
+  try{
+    const r=await fetch(B.sb.url+'/rest/v1/paste_requests',{method:'POST',headers:hdr({Prefer:'return=minimal'}),body:JSON.stringify(row)});
+    if(!r.ok){let d={};try{d=await r.json()}catch(x){}
+      throw new Error(d.code==='P0001'&&d.message?d.message:'Could not send ('+r.status+'). Please email '+B.email)}
+    keep('fp_last',row.id);$('code').value=row.id;
+    msg('');$('form').reset();document.querySelectorAll('.card').forEach(x=>x.classList.remove('on'));chosen=null;devInputs(1);$('devhint').textContent='';
+    step(1);tab('key');$('keydot').hidden=false;
+    $('smsg').textContent='Request sent. Your request code is '+row.id+' (saved on this device). Press Check later to get your key.';
+  }catch(x){msg(x.message)}
+  $('send').disabled=false;
+};
+async function check(){
+  const id=$('code').value.trim(),msg=t=>$('smsg').textContent=t;$('keybox').hidden=true;
+  if(!/^[0-9a-f-]{36}$/i.test(id))return msg('Enter the request code you got after sending the request.');
+  msg('Checking...');
+  try{
+    const r=await fetch(B.sb.url+'/rest/v1/rpc/get_paste_request',{method:'POST',headers:hdr(),body:JSON.stringify({rid:id})});
+    if(!r.ok)throw new Error('Could not check ('+r.status+').');
+    const x=(await r.json())[0];
+    if(!x)return msg('No request found with this code.');
+    if(x.status==='approved'&&x.key){msg('Approved: '+x.package_name+'. Paste this key into the app.');$('key').value=x.key;$('keybox').hidden=false}
+    else if(x.status==='rejected')msg('This request was not approved. Please email '+B.email+'.');
+    else msg('Still waiting. We are checking your payment, please come back later.');
+  }catch(x){msg(x.message)}
+}
+$('check').onclick=check;
+$('copy').onclick=()=>{$('key').select();document.execCommand('copy')};
+const last=keep('fp_last');if(last){$('code').value=last;$('keydot').hidden=false}
+fetch('https://api.github.com/repos/itsfuad41/Fuad-Paste/releases/latest').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.tag_name)$('dl').textContent='Download the app ('+d.tag_name+')'}).catch(()=>{});
+tab(pre?'buy':(location.hash||'#home').slice(1),false);
+window.onhashchange=()=>tab(location.hash.slice(1),false);
+load();
+</script></body></html>
