@@ -2,10 +2,11 @@
 
 Pastes Excel or CSV data into **any Windows software**, cell by cell: Excel, Google Sheets in your browser, or any program where you can type. The header row is never pasted. 3 pastes are free, premium is unlimited.
 
-- **Download the app:** [Latest release](../../releases/latest) (`Fuad_Paste.exe`, no install needed)
-- **Buy premium and get support:** https://itsfuad41.github.io/Fuad-Paste/
+**Download the app:** [Latest release](../../releases/latest) (`Fuad_Paste.exe`, no install needed)
 
-## How it works
+---
+
+# Part 1: How the software works
 
 The app types your data with the keyboard, so it works in any program. It stays on top of other windows. **F8** starts and **F9** stops.
 
@@ -38,7 +39,11 @@ Choose the fields, the order and the speed, then press **Start**.
 
 Do not type or switch windows while it runs. Press **F9** to stop at any time. It also stops if you switch to another window.
 
-## Premium
+---
+
+# Part 2: Buy premium
+
+**Buy premium and get support:** https://itsfuad41.github.io/Fuad-Paste/
 
 The first 3 pastes are free. After that you need a premium key. A key is made for your PC's **device ID**, so it works only on the PCs you name when you order. There is also a package for 2 devices.
 
@@ -61,6 +66,8 @@ After the payment is checked, your key appears on the **My key** tab. Enter the 
 ![Your key](img/site-key.png)
 
 The key shown above is only an example.
+
+---
 
 ## Updates
 
